@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>資訊差活動工作單生成器</title>
+<style>
+:root{--navy:#203653;--blue:#426b91;--cream:#f5f3ed;--line:#dce3e9;--muted:#64748b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);font-family:"Noto Sans TC",Arial,sans-serif;color:#263445;line-height:1.65}
+header{background:var(--navy);color:white;padding:28px 20px}
+.header-inner{max-width:900px;margin:auto}
+header h1{margin:0 0 6px;font-size:25px}
+header p{margin:0;color:#e1eaf2}
+main{max-width:900px;margin:28px auto;padding:0 16px 40px}
+.card{background:white;border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:18px;box-shadow:0 4px 14px #2036530a}
+h2{font-size:18px;color:var(--navy);margin:0 0 16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
+input,select,textarea{width:100%;border:1px solid #cbd5df;border-radius:8px;padding:11px 12px;font:inherit;background:#fff;color:#263445}
+textarea{min-height:94px;resize:vertical}
+.field{margin-bottom:14px}
+.hint{font-size:13px;color:var(--muted);margin-top:5px}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+button{border:0;border-radius:8px;padding:11px 17px;font:inherit;font-weight:600;cursor:pointer}
+.primary{background:var(--navy);color:white}
+.secondary{background:#e8eef4;color:var(--navy)}
+.output{white-space:pre-wrap;background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:16px;min-height:90px;overflow-wrap:anywhere}
+.status{font-size:13px;color:#26734d;margin-top:9px;min-height:20px}
+.note{font-size:13px;color:var(--muted);background:#f2f5f8;padding:12px;border-radius:8px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}header h1{font-size:22px}.card{padding:17px}}
+</style>
+</head>
+<body>
+<header><div class="header-inner">
+<h1>資訊差活動工作單生成器</h1>
+<p>設計 A、B 互補資訊任務，讓學生透過提問與交流完成活動。</p>
+</div></header>
+<main>
+<section class="card">
+<h2>一、設定教學內容</h2>
+<div class="grid">
+<div class="field"><label for="topic">教學主題</label><input id="topic" placeholder="例如：週末活動安排"></div>
+<div class="field"><label for="level">學生程度</label><select id="level"><option>初級</option><option>中級</option><option>高級</option></select></div>
+<div class="field"><label for="grammar">語法點</label><input id="grammar" placeholder="例如：想、要、打算"></div>
+<div class="field"><label for="scene">活動情境</label><input id="scene" placeholder="例如：兩位朋友安排週末行程"></div>
+</div>
+<div class="field"><label for="vocab">目標生詞（可用逗號分隔）</label><textarea id="vocab" placeholder="例如：博物館、電影、集合、時間"></textarea></div>
+<div class="field"><label for="goal">學習目標</label><textarea id="goal" placeholder="例如：能詢問時間、地點與活動安排，並確認雙方資訊。"></textarea></div>
+<div class="field"><label for="extra">其他需求（選填）</label><textarea id="extra" placeholder="例如：活動約 15 分鐘；句型提示要簡單；最後安排口頭分享。"></textarea></div>
+<div class="actions"><button class="primary" onclick="generatePrompt()">產生工作單提示詞</button><button class="secondary" onclick="clearAll()">清除內容</button></div>
+</section>
+<section class="card">
+<h2>二、生成結果</h2>
+<p class="hint">將下方提示詞複製到 AI 工具，即可請 AI 協助製作完整的 A、B 工作單。</p>
+<div id="output" class="output">填寫上方資料後，按「產生工作單提示詞」。</div>
+<div class="actions" style="margin-top:12px"><button class="primary" onclick="copyOutput()">複製提示詞</button></div>
+<div id="status" class="status" aria-live="polite"></div>
+</section>
+<section class="card">
+<h2>三、資訊差活動設計原則</h2>
+<div class="note">A、B 兩份工作單應包含不同但互補的資訊。學生不能只看自己的資料就完成任務，必須透過提問、回答、確認與記錄，才能共同完成活動。請教師依學生程度檢查並調整生成內容。</div>
+</section>
+</main>
+<script>
+function val(id){return document.getElementById(id).value.trim()}
+function generatePrompt(){
+ const topic=val('topic'), level=val('level'), grammar=val('grammar'), scene=val('scene'), vocab=val('vocab'), goal=val('goal'), extra=val('extra');
+ if(!topic || !scene){document.getElementById('status').textContent='請至少填寫「教學主題」和「活動情境」。';return}
+ const prompt=`你是一位專業的華語教師與教材設計者。請依照以下條件，設計一份可直接使用的「資訊差（Information Gap）口語活動」，並產生學生 A、學生 B 兩份工作單。\n\n【教學設定】\n教學主題：${topic}\n學生程度：${level}\n語法點：${grammar||'請依主題建議合適語法'}\n活動情境：${scene}\n目標生詞：${vocab||'請依主題建議適合的生詞'}\n學習目標：${goal||'練習在情境中提問、回答與確認資訊'}\n其他需求：${extra||'無'}\n\n【設計要求】\n1. 先簡要列出活動目標、所需時間、分組方式與活動步驟。\n2. 設計學生 A 與學生 B 兩份工作單。兩份工作單必須各自缺少部分關鍵資訊，且資訊彼此互補；不得讓任何一方單靠自己的工作單就能完成任務。\n3. 兩份工作單的情境、人物與任務要一致，資訊分配要清楚，並提供足夠的空格讓學生記錄從同伴處問到的資料。\n4. 提供學生可使用的提問句型、回答句型及確認資訊的表達方式，並自然融入指定語法點與生詞。\n5. 設計一個明確的共同完成任務，讓 A、B 必須互相詢問才能得到完整答案。\n6. 最後附上教師版完整答案、觀察重點，以及簡短的延伸口說任務。\n7. 用繁體中文呈現，語言難度符合${level}程度；版面清楚，適合列印。不要讓 A、B 工作單直接看見對方缺少的答案。\n\n請依序輸出：活動說明、學生 A 工作單、學生 B 工作單、教師參考答案與教學提醒。`;
+ document.getElementById('output').textContent=prompt;
+ document.getElementById('status').textContent='已產生提示詞。';
+}
+async function copyOutput(){
+ const text=document.getElementById('output').textContent;
+ if(!text || text.startsWith('填寫上方')){document.getElementById('status').textContent='請先產生提示詞。';return}
+ try{await navigator.clipboard.writeText(text);document.getElementById('status').textContent='複製成功！'}
+ catch(e){const area=document.createElement('textarea');area.value=text;document.body.appendChild(area);area.select();document.execCommand('copy');area.remove();document.getElementById('status').textContent='已嘗試複製，若未成功請長按文字選取複製。'}
+}
+function clearAll(){['topic','grammar','scene','vocab','goal','extra'].forEach(id=>document.getElementById(id).value='');document.getElementById('level').selectedIndex=0;document.getElementById('output').textContent='填寫上方資料後，按「產生工作單提示詞」。';document.getElementById('status').textContent=''}
+</script>
+</body>
+</html>
