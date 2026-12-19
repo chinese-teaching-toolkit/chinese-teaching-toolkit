@@ -1,1 +1,246 @@
 
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="華語教學智慧工具箱，整合生詞、語法、教材比較與互動教學活動工具。">
+  <title>華語教學智慧工具箱｜Chinese Teaching Toolkit</title>
+  <style>
+    :root {
+      --navy: #233b5d;
+      --blue: #45698d;
+      --cream: #f6f3ec;
+      --paper: #fffefa;
+      --ink: #263447;
+      --muted: #6f7b89;
+      --line: #e7e5de;
+      --accent: #d8a86e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      color: var(--ink);
+      background: var(--cream);
+      line-height: 1.65;
+    }
+    header {
+      background: linear-gradient(120deg, #203653, #385b7d);
+      color: white;
+      padding: 22px max(6vw, 24px) 62px;
+    }
+    nav {
+      max-width: 1120px;
+      margin: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .brand { font-weight: 700; letter-spacing: .08em; }
+    .nav-note { color: #dbe5ef; font-size: .9rem; }
+    .hero {
+      max-width: 1120px;
+      margin: 54px auto 0;
+    }
+    .eyebrow {
+      color: #f0c995;
+      font-size: .82rem;
+      font-weight: 700;
+      letter-spacing: .18em;
+    }
+    h1 {
+      margin: 12px 0 10px;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      line-height: 1.2;
+      letter-spacing: .04em;
+    }
+    .hero p {
+      max-width: 650px;
+      margin: 0;
+      color: #e0e8f0;
+      font-size: 1.04rem;
+    }
+    main {
+      max-width: 1120px;
+      margin: -28px auto 0;
+      padding: 0 24px 64px;
+      position: relative;
+    }
+    .intro {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 22px 26px;
+      box-shadow: 0 10px 30px rgba(35, 59, 93, .06);
+      margin-bottom: 34px;
+    }
+    .intro strong { color: var(--navy); }
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 16px;
+      margin: 0 0 18px;
+    }
+    h2 { margin: 0; color: var(--navy); font-size: 1.55rem; }
+    .section-heading span { color: var(--muted); font-size: .9rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 23px;
+      min-height: 230px;
+      display: flex;
+      flex-direction: column;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 26px rgba(35, 59, 93, .09);
+    }
+    .number {
+      width: 38px; height: 38px;
+      display: grid; place-items: center;
+      border-radius: 11px;
+      background: #edf1f5;
+      color: var(--blue);
+      font-weight: 800;
+      margin-bottom: 15px;
+    }
+    .card h3 { margin: 0 0 8px; color: var(--navy); font-size: 1.08rem; }
+    .card p { margin: 0 0 18px; color: var(--muted); font-size: .92rem; }
+    .button {
+      margin-top: auto;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      width: fit-content;
+      min-width: 112px;
+      text-decoration: none;
+      color: white;
+      background: var(--blue);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: .9rem;
+      font-weight: 600;
+    }
+    .button:hover { background: var(--navy); }
+    .button.disabled {
+      background: #e9e8e2;
+      color: #777d84;
+      cursor: default;
+    }
+    .note {
+      margin-top: 30px;
+      padding: 18px 22px;
+      border-left: 4px solid var(--accent);
+      background: #fbf8f1;
+      color: #596575;
+      border-radius: 0 10px 10px 0;
+      font-size: .92rem;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px;
+      border-top: 1px solid var(--line);
+      font-size: .86rem;
+    }
+    @media (max-width: 850px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      header { padding-bottom: 52px; }
+      .hero { margin-top: 42px; }
+      .grid { grid-template-columns: 1fr; }
+      .section-heading { display: block; }
+      .section-heading span { display: block; margin-top: 5px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav>
+      <div class="brand">華語教學智慧工具箱</div>
+      <div class="nav-note">教學設計・教材輔助・互動學習</div>
+    </nav>
+    <section class="hero">
+      <div class="eyebrow">CHINESE TEACHING TOOLKIT</div>
+      <h1>讓華語教學更有效率</h1>
+      <p>整合華語教學常用的數位輔助工具，從生詞與語法教學、教材比較，到互動活動設計，協助教師更有效率地準備課程。</p>
+    </section>
+  </header>
+
+  <main>
+    <section class="intro">
+      <strong>歡迎使用華語教學智慧工具箱！</strong>
+      <div>請依照教學需求選擇下方工具。各項功能目前先建立入口，後續會逐一加入可操作的內容。</div>
+    </section>
+
+    <div class="section-heading">
+      <h2>教學工具一覽</h2>
+      <span>共 7 項工具｜點選按鈕進入</span>
+    </div>
+
+    <section class="grid" aria-label="七項華語教學工具">
+      <article class="card">
+        <div class="number">01</div>
+        <h3>生詞簡報提示詞生成器</h3>
+        <p>輸入生詞與教學資訊，整理成可用於製作教學簡報的提示詞。</p>
+        <a class="button disabled" href="#" aria-disabled="true" onclick="return false;">功能建置中</a>
+      </article>
+      <article class="card">
+        <div class="number">02</div>
+        <h3>語法點簡報提示詞生成器</h3>
+        <p>輸入語法點、例句與教學對象，產生有架構的簡報製作提示詞。</p>
+        <a class="button disabled" href="#" aria-disabled="true" onclick="return false;">功能建置中</a>
+      </article>
+      <article class="card">
+        <div class="number">03</div>
+        <h3>生詞示意圖／影片提示詞生成器</h3>
+        <p>依照生詞意思與情境，產生適合圖片或短影片的視覺生成提示詞。</p>
+        <a class="button disabled" href="#" aria-disabled="true" onclick="return false;">功能建置中</a>
+      </article>
+      <article class="card">
+        <div class="number">04</div>
+        <h3>教材比對資料庫</h3>
+        <p>整理不同華語教材的生詞、語法點與課程內容，方便查找及比較。</p>
+        <a class="button disabled" href="#" aria-disabled="true" onclick="return false;">功能建置中</a>
+      </article>
+      <article class="card">
+        <div class="number">05</div>
+        <h3>Information Gap 工作單生成器</h3>
+        <p>設計資訊差任務，讓學習者透過提問、回答與交流完成活動。</p>
+        <a class="button disabled" href="#" aria-disabled="true" onclick="return false;">功能建置中</a>
+      </article>
+      <article class="card">
+        <div class="number">06</div>
+        <h3>語法視覺化生成器</h3>
+        <p>判斷語法例句是否適合圖像或影片呈現，並產生相應的視覺提示詞。</p>
+        <a class="button disabled" href="#" aria-disabled="true" onclick="return false;">功能建置中</a>
+      </article>
+      <article class="card">
+        <div class="number">07</div>
+        <h3>互動式華語練習生成器</h3>
+        <p>依照指定語法或生詞，規劃互動練習題，協助學習者複習與應用。</p>
+        <a class="button disabled" href="#" aria-disabled="true" onclick="return false;">功能建置中</a>
+      </article>
+    </section>
+
+    <div class="note">
+      <strong>使用提醒：</strong>目前為整合首頁初版。各工具的操作功能、輸出內容及部署連結會在後續開發完成後陸續加入。
+    </div>
+  </main>
+
+  <footer>
+    華語教學智慧工具箱｜Chinese Teaching Toolkit
+  </footer>
+</body>
+</html>
