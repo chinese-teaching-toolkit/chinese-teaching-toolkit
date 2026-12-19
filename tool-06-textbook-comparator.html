@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>華語教材比對整理器</title>
+<style>
+:root{--navy:#243b5a;--blue:#426b91;--cream:#f6f4ef;--line:#dce3e9;--ink:#263442}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:Arial,"Noto Sans TC",sans-serif;line-height:1.65}
+header{background:var(--navy);color:white;padding:28px 20px}
+header .wrap,main{max-width:940px;margin:auto}
+h1{font-size:25px;margin:0 0 5px}
+header p{margin:0;color:#e1eaf2}
+main{padding:26px 18px 50px}
+.card{background:white;border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:18px;box-shadow:0 3px 12px #243b5a0a}
+h2{font-size:18px;color:var(--navy);margin:0 0 16px}
+label{display:block;font-weight:600;margin:13px 0 6px}
+input,textarea,select{width:100%;padding:11px 12px;border:1px solid #cbd5df;border-radius:8px;font:inherit;background:white}
+textarea{min-height:105px;resize:vertical}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+button{border:0;border-radius:8px;padding:11px 17px;font:inherit;font-weight:600;cursor:pointer;margin:12px 8px 0 0}
+.primary{background:var(--navy);color:white}.secondary{background:#e8eef4;color:var(--navy)}
+#output{white-space:pre-wrap;background:#f7f9fb;border:1px solid var(--line);border-radius:9px;padding:16px;min-height:110px;overflow-wrap:anywhere}
+.note{font-size:13px;color:#647382;margin-top:12px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}header{padding:23px 18px}.card{padding:17px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>華語教材比對整理器</h1>
+<p>比較不同教材的生詞、語法與課程安排，整理教學差異。</p>
+</div></header>
+<main>
+<section class="card">
+<h2>一、教材資料</h2>
+<div class="grid">
+<div>
+<label for="bookA">教材 A 名稱</label>
+<input id="bookA" placeholder="例如：當代中文課程">
+<label for="lessonA">教材 A 課次</label>
+<input id="lessonA" placeholder="例如：第二冊第 3 課">
+<label for="wordsA">教材 A 生詞</label>
+<textarea id="wordsA" placeholder="請輸入生詞，每行一個"></textarea>
+<label for="grammarA">教材 A 語法點</label>
+<textarea id="grammarA" placeholder="請輸入語法點或教學重點"></textarea>
+</div>
+<div>
+<label for="bookB">教材 B 名稱</label>
+<input id="bookB" placeholder="例如：新版實用視聽華語">
+<label for="lessonB">教材 B 課次</label>
+<input id="lessonB" placeholder="例如：第三冊第 2 課">
+<label for="wordsB">教材 B 生詞</label>
+<textarea id="wordsB" placeholder="請輸入生詞，每行一個"></textarea>
+<label for="grammarB">教材 B 語法點</label>
+<textarea id="grammarB" placeholder="請輸入語法點或教學重點"></textarea>
+</div>
+</div>
+<label for="focus">比較重點</label>
+<select id="focus">
+<option>整體比較（生詞、語法、程度與情境）</option>
+<option>生詞比較</option>
+<option>語法比較</option>
+<option>課程難度與編排</option>
+<option>生活情境與文化內容</option>
+</select>
+<label for="extra">其他需求（選填）</label>
+<input id="extra" placeholder="例如：整理兩本教材的共同點與差異，提出教學建議">
+<button class="primary" onclick="generate()">產生教材比對整理提示詞</button>
+<button class="secondary" onclick="makeTable()">產生空白比較表</button>
+<button class="secondary" onclick="clearAll()">清除內容</button>
+</section>
+<section class="card">
+<h2>二、整理結果</h2>
+<div id="output">填寫教材資料後，選擇要產生的整理內容。</div>
+<button class="secondary" onclick="copyOutput()">複製結果</button>
+<p class="note">使用方式：可將產生的提示詞貼到 AI 工具協助分析。請以教材原文或實際資料為依據；本工具不會自動讀取教材，也不會自行連線查詢資料。</p>
+</section>
+</main>
+<script>
+const val=id=>document.getElementById(id).value.trim();
+function generate(){
+ if(!val('bookA')||!val('bookB')){alert('請先填寫教材 A 與教材 B 的名稱。');return;}
+ const prompt=`你是一位華語教材分析與課程設計助理。請根據我提供的資料，比較兩份華語教材，不要自行補造未提供的教材內容。\n\n【教材 A】\n名稱：${val('bookA')}\n課次：${val('lessonA')||'未提供'}\n生詞：\n${val('wordsA')||'未提供'}\n語法點：\n${val('grammarA')||'未提供'}\n\n【教材 B】\n名稱：${val('bookB')}\n課次：${val('lessonB')||'未提供'}\n生詞：\n${val('wordsB')||'未提供'}\n語法點：\n${val('grammarB')||'未提供'}\n\n【比較重點】${val('focus')}\n【其他需求】${val('extra')||'無'}\n\n請以繁體中文輸出：\n1. 先用表格整理兩份教材的資料。\n2. 說明兩者的共同點與主要差異。\n3. 比較生詞、語法、難度、情境或文化內容（只分析有提供資料的項目）。\n4. 指出可能適合的學習者程度與教學使用情境；資料不足時請標示「需要更多資料」，不要猜測。\n5. 提出教師選用或搭配兩份教材的具體建議。\n6. 最後整理一段簡短結論。\n請清楚區分「資料中可確認的內容」與「根據資料提出的教學建議」。`;
+ document.getElementById('output').textContent=prompt;
+}
+function makeTable(){
+ document.getElementById('output').textContent=
+`| 比較項目 | 教材 A：${val('bookA')||'________'} | 教材 B：${val('bookB')||'________'} |\n|---|---|---|\n| 課次 | ${val('lessonA')||'待填寫'} | ${val('lessonB')||'待填寫'} |\n| 生詞 | 待整理 | 待整理 |\n| 語法點 | 待整理 | 待整理 |\n| 學習程度 | 待分析 | 待分析 |\n| 情境／文化內容 | 待整理 | 待整理 |\n| 共同點 | 待填寫 | 待填寫 |\n| 主要差異 | 待填寫 | 待填寫 |\n| 教學建議 | 待填寫 | 待填寫 |`;
+}
+function clearAll(){
+ ['bookA','lessonA','wordsA','grammarA','bookB','lessonB','wordsB','grammarB','extra'].forEach(id=>document.getElementById(id).value='');
+ document.getElementById('focus').selectedIndex=0;
+ document.getElementById('output').textContent='填寫教材資料後，選擇要產生的整理內容。';
+}
+async function copyOutput(){
+ const text=document.getElementById('output').textContent;
+ try{await navigator.clipboard.writeText(text);alert('已複製結果！');}
+ catch(e){const a=document.createElement('textarea');a.value=text;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();alert('已複製結果！');}
+}
+</script>
+</body>
+</html>
