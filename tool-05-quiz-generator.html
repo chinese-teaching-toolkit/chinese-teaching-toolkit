@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>華語教學測驗題生成器</title>
+<style>
+:root{--navy:#243b5a;--blue:#426b91;--cream:#f6f4ef;--line:#dce3e9;--ink:#263442}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:Arial,"Noto Sans TC",sans-serif;line-height:1.65}
+header{background:var(--navy);color:white;padding:28px 20px}
+header .wrap,main{max-width:900px;margin:auto}
+h1{font-size:25px;margin:0 0 5px}
+header p{margin:0;color:#e1eaf2}
+main{padding:26px 18px 50px}
+.card{background:white;border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:18px;box-shadow:0 3px 12px #243b5a0a}
+h2{font-size:18px;color:var(--navy);margin:0 0 16px}
+label{display:block;font-weight:600;margin:13px 0 6px}
+input,textarea,select{width:100%;padding:11px 12px;border:1px solid #cbd5df;border-radius:8px;font:inherit;background:white}
+textarea{min-height:105px;resize:vertical}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+button{border:0;border-radius:8px;padding:11px 17px;font:inherit;font-weight:600;cursor:pointer;margin:12px 8px 0 0}
+.primary{background:var(--navy);color:white}.secondary{background:#e8eef4;color:var(--navy)}
+#output{white-space:pre-wrap;background:#f7f9fb;border:1px solid var(--line);border-radius:9px;padding:16px;min-height:100px;overflow-wrap:anywhere}
+.note{font-size:13px;color:#647382;margin-top:12px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}header{padding:23px 18px}.card{padding:17px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>華語教學測驗題生成器</h1>
+<p>整理語法與生詞重點，快速產生測驗設計提示詞。</p>
+</div></header>
+<main>
+<section class="card">
+<h2>一、設定測驗內容</h2>
+<label for="topic">語法點或生詞主題</label>
+<input id="topic" placeholder="例如：結果補語、把字句、日常生活詞彙">
+<label for="details">教學重點／例句（選填）</label>
+<textarea id="details" placeholder="輸入課堂教過的規則、例句或指定詞語，讓題目更符合教學內容。"></textarea>
+<div class="grid">
+<div><label for="level">學生程度</label>
+<select id="level"><option>初級</option><option selected>中級</option><option>高級</option></select></div>
+<div><label for="type">題型</label>
+<select id="type"><option>選擇題</option><option>填空題</option><option>是非題</option><option>混合題型</option></select></div>
+<div><label for="count">題目數量</label>
+<select id="count"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></div>
+<div><label for="audience">學習者對象</label>
+<select id="audience"><option>成人華語學習者</option><option>兒童華語學習者</option><option>青少年華語學習者</option><option>不限定</option></select></div>
+</div>
+<label for="extra">其他要求（選填）</label>
+<input id="extra" placeholder="例如：生活化情境、避免生僻詞、附上難度分級">
+<button class="primary" onclick="generate()">產生測驗題提示詞</button>
+<button class="secondary" onclick="clearAll()">清除內容</button>
+</section>
+<section class="card">
+<h2>二、生成結果</h2>
+<div id="output">完成上方設定後，按「產生測驗題提示詞」，結果會顯示在這裡。</div>
+<button class="secondary" onclick="copyOutput()">複製提示詞</button>
+<p class="note">使用方式：複製提示詞，再貼到 AI 工具中產生題目。此頁面本身不會連線呼叫 AI；請教師檢查題目、答案與難度是否符合課程。</p>
+</section>
+</main>
+<script>
+function generate(){
+ const topic=document.getElementById('topic').value.trim();
+ if(!topic){alert('請先輸入語法點或生詞主題。');return;}
+ const details=document.getElementById('details').value.trim()||'未提供，請依主題設計合適內容';
+ const level=document.getElementById('level').value;
+ const type=document.getElementById('type').value;
+ const count=document.getElementById('count').value;
+ const audience=document.getElementById('audience').value;
+ const extra=document.getElementById('extra').value.trim()||'無';
+ const prompt=`你是一位專業的華語教師與教材設計者。請根據以下條件設計一份華語測驗。\n\n【測驗主題】${topic}\n【教學重點／例句】${details}\n【學生程度】${level}\n【學習者對象】${audience}\n【題型】${type}\n【題目數量】${count} 題\n【其他要求】${extra}\n\n請遵守以下要求：\n1. 題目符合指定程度，使用自然、正確且清楚的繁體中文。\n2. 題目內容緊扣教學重點，不加入未教過或無關的語法。\n3. 若為選擇題，每題提供四個選項，只有一個最佳答案，並避免答案線索。\n4. 若為填空題，清楚標示作答位置；若答案可能不只一種，請列出可接受答案。\n5. 若為是非題，句意明確，避免模稜兩可。\n6. 題目依序編號，版面清楚，情境盡量生活化。\n7. 題目後另列「參考答案與解析」，逐題說明判斷理由；不要只列答案。\n8. 最後簡短檢查題目是否有歧義、答案是否唯一且正確。\n\n請直接輸出完整測驗卷。`;
+ document.getElementById('output').textContent=prompt;
+}
+function clearAll(){
+ ['topic','details','extra'].forEach(id=>document.getElementById(id).value='');
+ document.getElementById('level').value='中級';
+ document.getElementById('type').value='選擇題';
+ document.getElementById('count').value='10';
+ document.getElementById('audience').value='成人華語學習者';
+ document.getElementById('output').textContent='完成上方設定後，按「產生測驗題提示詞」，結果會顯示在這裡。';
+}
+async function copyOutput(){
+ const text=document.getElementById('output').textContent;
+ try{await navigator.clipboard.writeText(text);alert('已複製提示詞！');}
+ catch(e){const area=document.createElement('textarea');area.value=text;document.body.appendChild(area);area.select();document.execCommand('copy');area.remove();alert('已複製提示詞！');}
+}
+</script>
+</body>
+</html>
