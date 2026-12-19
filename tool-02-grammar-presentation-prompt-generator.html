@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>語法點簡報提示詞生成器｜華語教學工具箱</title>
+  <style>
+    :root {
+      --navy: #243b53;
+      --blue: #486581;
+      --cream: #f6f4ef;
+      --white: #ffffff;
+      --muted: #627d98;
+      --border: #d9e2ec;
+      --accent: #d9a441;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: var(--cream);
+      color: var(--navy);
+      line-height: 1.65;
+    }
+    header {
+      background: var(--navy);
+      color: white;
+      padding: 28px 20px;
+      text-align: center;
+    }
+    header .tag {
+      display: inline-block;
+      padding: 4px 12px;
+      border: 1px solid rgba(255,255,255,.45);
+      border-radius: 20px;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+    h1 { margin: 4px 0; font-size: clamp(23px, 4vw, 32px); }
+    header p { margin: 6px 0 0; color: #d9e2ec; }
+    main { width: min(900px, calc(100% - 32px)); margin: 28px auto 50px; }
+    .intro, .panel {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 5px 18px rgba(36,59,83,.05);
+    }
+    .intro h2, .panel h2 { margin: 0 0 8px; font-size: 20px; }
+    .intro p { margin: 0; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .field { margin-bottom: 16px; }
+    label { display: block; font-weight: 700; margin-bottom: 7px; }
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid #bcccdc;
+      border-radius: 9px;
+      padding: 11px 12px;
+      font: inherit;
+      color: var(--navy);
+      background: #fff;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    input:focus, textarea:focus, select:focus {
+      outline: 2px solid #9fb3c8;
+      border-color: var(--blue);
+    }
+    .hint { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    .buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+    button {
+      border: 0; border-radius: 9px; padding: 11px 18px;
+      font: inherit; font-weight: 700; cursor: pointer;
+    }
+    .primary { background: var(--navy); color: white; }
+    .secondary { background: #e8eef4; color: var(--navy); }
+    button:hover { filter: brightness(.96); }
+    #output {
+      min-height: 180px; white-space: pre-wrap; background: #f8fafc;
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 16px; color: #334e68;
+    }
+    .status { color: #28704a; font-size: 14px; margin: 8px 0 0; min-height: 22px; }
+    footer { text-align: center; color: var(--muted); font-size: 13px; padding: 0 16px 28px; }
+    @media (max-width: 650px) {
+      .grid { grid-template-columns: 1fr; gap: 0; }
+      .intro, .panel { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="tag">華語教學工具箱｜工具 02</div>
+    <h1>語法點簡報提示詞生成器</h1>
+    <p>整理語法重點，快速產生簡報製作提示詞</p>
+  </header>
+
+  <main>
+    <section class="intro">
+      <h2>工具說明</h2>
+      <p>輸入語法點、語法說明與教學例句，設定學生程度和簡報風格，即可產生可複製的 AI 簡報提示詞。</p>
+    </section>
+
+    <section class="panel">
+      <h2>一、輸入教學內容</h2>
+      <div class="field">
+        <label for="grammar">語法點名稱 *</label>
+        <input id="grammar" placeholder="例如：把字句、結果補語、比較句">
+      </div>
+      <div class="field">
+        <label for="explain">語法說明 *</label>
+        <textarea id="explain" placeholder="請簡單說明語法的意思、結構或使用規則。"></textarea>
+      </div>
+      <div class="field">
+        <label for="examples">教學例句 *</label>
+        <textarea id="examples" placeholder="例如：我把作業寫完了。\n請至少輸入一個例句。"></textarea>
+      </div>
+      <div class="field">
+        <label for="common">常見錯誤或補充說明（選填）</label>
+        <textarea id="common" placeholder="例如：說明學生容易混淆的地方，並提供正確與錯誤例句。"></textarea>
+      </div>
+
+      <div class="grid">
+        <div class="field">
+          <label for="level">學生程度</label>
+          <select id="level">
+            <option>初級</option>
+            <option selected>中級</option>
+            <option>高級</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="audience">學習者對象</label>
+          <select id="audience">
+            <option>成人華語學習者</option>
+            <option>青少年華語學習者</option>
+            <option>兒童華語學習者</option>
+            <option>其他學習者</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="pages">簡報頁數</label>
+          <select id="pages">
+            <option>5 頁</option>
+            <option selected>8 頁</option>
+            <option>10 頁</option>
+            <option>12 頁</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="style">簡報風格</label>
+          <select id="style">
+            <option>簡約清楚</option>
+            <option selected>活潑圖文並茂</option>
+            <option>溫暖柔和</option>
+            <option>專業學術</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="needs">其他教學需求（選填）</label>
+        <textarea id="needs" placeholder="例如：加入生活情境、分組練習、課堂小測驗或文化補充。"></textarea>
+      </div>
+
+      <div class="buttons">
+        <button class="primary" onclick="generatePrompt()">產生簡報提示詞</button>
+        <button class="secondary" onclick="clearForm()">清除內容</button>
+      </div>
+      <p class="hint">＊為必填欄位。此工具會整理提示詞，不會直接連線產生簡報。</p>
+    </section>
+
+    <section class="panel">
+      <h2>二、生成結果</h2>
+      <div id="output">填寫上方資料後，按下「產生簡報提示詞」，結果會顯示在這裡。</div>
+      <div class="buttons">
+        <button class="primary" onclick="copyPrompt()">複製提示詞</button>
+      </div>
+      <p class="status" id="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <footer>華語教學工具箱｜語法點簡報提示詞生成器</footer>
+
+  <script>
+    function generatePrompt() {
+      const grammar = document.getElementById('grammar').value.trim();
+      const explain = document.getElementById('explain').value.trim();
+      const examples = document.getElementById('examples').value.trim();
+      const common = document.getElementById('common').value.trim();
+      const level = document.getElementById('level').value;
+      const audience = document.getElementById('audience').value;
+      const pages = document.getElementById('pages').value;
+      const style = document.getElementById('style').value;
+      const needs = document.getElementById('needs').value.trim();
+      const status = document.getElementById('status');
+
+      if (!grammar || !explain || !examples) {
+        status.textContent = '請先填寫語法點名稱、語法說明與教學例句。';
+        status.style.color = '#a33a32';
+        return;
+      }
+
+      const prompt = `請幫我製作一份華語教學簡報，主題是「${grammar}」。
+
+【教學對象與程度】
+- 學習者：${audience}
+- 程度：${level}
+- 簡報頁數：${pages}
+
+【語法教學內容】
+- 語法點：${grammar}
+- 語法說明：${explain}
+- 教學例句：${examples}
+- 常見錯誤或補充說明：${common || '請依照語法特性補充學生可能遇到的困難。'}
+
+【簡報設計要求】
+- 視覺風格：${style}
+- 使用繁體中文，文字清楚、精簡，符合${level}程度學習者的理解能力。
+- 先介紹語法的意思與使用情境，再說明句型結構和使用規則。
+- 每個重點搭配自然、正確且容易理解的例句。
+- 適度使用表格、情境圖或簡單圖示協助理解。
+- 安排至少一頁練習題，並提供答案或解說。
+- 請確認所有例句符合現代華語的實際用法，避免不自然或錯誤的句子。
+
+【其他教學需求】
+${needs || '請加入適當的生活化情境與簡短練習。'}
+
+請依照以上資料規劃每一頁的標題、重點文字、例句與視覺呈現方式，讓這份簡報能直接用於華語課堂教學。`;
+
+      document.getElementById('output').textContent = prompt;
+      status.textContent = '提示詞已成功產生！';
+      status.style.color = '#28704a';
+    }
+
+    async function copyPrompt() {
+      const output = document.getElementById('output').textContent;
+      const status = document.getElementById('status');
+      if (!output || output.startsWith('填寫上方資料')) {
+        status.textContent = '請先產生提示詞，再進行複製。';
+        status.style.color = '#a33a32';
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(output);
+        status.textContent = '已複製提示詞，可以貼到備忘錄或 AI 簡報工具中使用。';
+        status.style.color = '#28704a';
+      } catch (e) {
+        const area = document.createElement('textarea');
+        area.value = output;
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand('copy');
+        area.remove();
+        status.textContent = '已複製提示詞，可以貼上使用。';
+        status.style.color = '#28704a';
+      }
+    }
+
+    function clearForm() {
+      ['grammar', 'explain', 'examples', 'common', 'needs'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('level').value = '中級';
+      document.getElementById('audience').value = '成人華語學習者';
+      document.getElementById('pages').value = '8 頁';
+      document.getElementById('style').value = '活潑圖文並茂';
+      document.getElementById('output').textContent = '填寫上方資料後，按下「產生簡報提示詞」，結果會顯示在這裡。';
+      document.getElementById('status').textContent = '';
+    }
+  </script>
+</body>
+</html>
