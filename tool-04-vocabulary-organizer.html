@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>華語教材詞彙整理器</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f3ed;color:#263442;font-family:Arial,"Noto Sans TC",sans-serif;line-height:1.6}
+.wrap{max-width:900px;margin:36px auto;padding:0 18px}
+header{background:#203b5b;color:#fff;padding:28px;border-radius:18px;margin-bottom:22px}
+.tag{font-size:13px;letter-spacing:1px;opacity:.8}h1{font-size:26px;margin:6px 0}header p{margin:0;color:#e2eaf2}
+.card{background:#fff;border:1px solid #e3e7eb;border-radius:16px;padding:24px;margin-bottom:18px;box-shadow:0 5px 18px #203b5b0a}
+label{display:block;font-weight:700;margin:14px 0 6px}input,textarea,select{width:100%;padding:12px;border:1px solid #cfd7df;border-radius:9px;font:inherit;color:#263442;background:#fff}textarea{min-height:130px;resize:vertical}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}button{border:0;border-radius:9px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer;margin:14px 8px 0 0}
+.primary{background:#416b91;color:white}.secondary{background:#edf1f5;color:#203b5b}.note{font-size:13px;color:#687887}
+#result{min-height:220px;background:#f8fafc;white-space:pre-wrap}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.card{padding:18px}h1{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="tag">CHINESE TEACHING TOOLKIT · TOOL 04</div><h1>華語教材詞彙整理器</h1><p>整理教材生詞，產生清楚的詞彙分析表格與教學整理提示詞。</p></header>
+<section class="card">
+<h2>一、輸入教材資訊</h2>
+<label for="lesson">教材／課次（選填）</label><input id="lesson" placeholder="例如：當代中文課程第二冊・第三課">
+<label for="words">生詞清單</label><textarea id="words" placeholder="請每行輸入一個生詞，例如：&#10;旅行&#10;風景&#10;文化"></textarea>
+<div class="grid">
+<div><label for="level">學生程度</label><select id="level"><option>初級</option><option selected>中級</option><option>高級</option></select></div>
+<div><label for="language">解釋語言</label><select id="language"><option>繁體中文</option><option>簡單中文</option><option>中文＋英文</option></select></div>
+</div>
+<label for="focus">整理重點（選填）</label><textarea id="focus" style="min-height:75px" placeholder="例如：特別注意詞性、常見搭配、近義詞差異。"></textarea>
+<button class="primary" onclick="makePrompt()">產生詞彙整理提示詞</button><button class="secondary" onclick="makeTemplate()">產生空白詞彙表</button><button class="secondary" onclick="clearAll()">清除</button>
+</section>
+<section class="card">
+<h2>二、整理結果</h2>
+<p class="note">本工具會依照輸入內容建立整理指令或空白表格，不會自行查證詞義；可將提示詞貼到 AI 工具進一步整理。</p>
+<textarea id="result" placeholder="整理結果會顯示在這裡……"></textarea>
+<button class="primary" onclick="copyResult()">複製結果</button>
+</section>
+</div>
+<script>
+const get=id=>document.getElementById(id).value.trim();
+function list(){return get('words').split(/\n|,|，/).map(x=>x.trim()).filter(Boolean)}
+function makePrompt(){
+ const words=list();if(!words.length){alert('請先輸入至少一個生詞。');return}
+ const prompt=`請協助整理以下華語教材詞彙，並以表格呈現。
+
+【教材／課次】${get('lesson')||'未提供'}
+【學生程度】${get('level')}
+【解釋語言】${get('language')}
+【生詞清單】\n${words.map((w,i)=>(i+1)+'. '+w).join('\n')}
+
+請為每個詞彙整理以下項目：
+1. 詞性
+2. 簡明詞義
+3. 常見搭配或用法
+4. 簡單自然的例句
+5. 教學提醒或學習者容易混淆之處
+
+【其他整理重點】${get('focus')||'以清楚、適合此程度學習者理解為原則。'}
+
+請使用繁體中文，內容符合學生程度；若某項資訊有不確定之處，請標示需要確認，不要自行編造。最後依照生詞清單順序排列。`;
+ document.getElementById('result').value=prompt;
+}
+function makeTemplate(){
+ const words=list();if(!words.length){alert('請先輸入至少一個生詞。');return}
+ document.getElementById('result').value='教材／課次：'+(get('lesson')||'未提供')+'\n學生程度：'+get('level')+'\n\n'+words.map((w,i)=>`${i+1}. ${w}\n   詞性：\n   詞義：\n   常見搭配／用法：\n   例句：\n   教學提醒：`).join('\n\n');
+}
+async function copyResult(){const el=document.getElementById('result');if(!el.value){alert('請先產生整理結果。');return}try{await navigator.clipboard.writeText(el.value);alert('已複製！')}catch(e){el.select();document.execCommand('copy');alert('已複製！')}}
+function clearAll(){['lesson','words','focus','result'].forEach(id=>document.getElementById(id).value='');document.getElementById('level').value='中級';document.getElementById('language').value='繁體中文'}
+</script>
+</body>
+</html>
