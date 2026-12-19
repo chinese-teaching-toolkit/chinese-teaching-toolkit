@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>例句與情境圖片提示詞生成器</title>
+<style>
+:root{--navy:#203b5b;--blue:#416b91;--cream:#f6f3ed;--line:#e3e7eb;--text:#263442}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);font-family:Arial,"Noto Sans TC",sans-serif;color:var(--text);line-height:1.6}
+.wrap{max-width:900px;margin:36px auto;padding:0 18px}
+header{background:var(--navy);color:white;padding:28px;border-radius:18px;margin-bottom:22px}
+header .tag{font-size:13px;opacity:.8;letter-spacing:1px}
+h1{margin:6px 0;font-size:26px}
+header p{margin:6px 0 0;color:#e2eaf2}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:24px;margin-bottom:18px;box-shadow:0 5px 18px #203b5b0a}
+label{display:block;font-weight:700;margin:14px 0 6px}
+input,textarea,select{width:100%;padding:12px;border:1px solid #cfd7df;border-radius:9px;font:inherit;background:#fff;color:var(--text)}
+textarea{min-height:86px;resize:vertical}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+button{border:0;border-radius:9px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer;margin:14px 8px 0 0}
+.primary{background:var(--blue);color:white}.secondary{background:#edf1f5;color:var(--navy)}
+#output{min-height:220px;background:#f8fafc;white-space:pre-wrap}
+.note{font-size:13px;color:#687887}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.card{padding:18px}h1{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="tag">CHINESE TEACHING TOOLKIT · TOOL 03</div>
+<h1>例句與情境圖片提示詞生成器</h1>
+<p>將語法例句轉換成清楚、適合華語教學的情境圖片生成提示詞。</p>
+</header>
+<section class="card">
+<h2>一、輸入教學內容</h2>
+<label for="grammar">語法點</label>
+<input id="grammar" placeholder="例如：一邊……一邊……">
+<label for="sentence">教學例句</label>
+<textarea id="sentence" placeholder="例如：妹妹一邊聽音樂，一邊寫作業。"></textarea>
+<label for="meaning">想呈現的情境／語意</label>
+<textarea id="meaning" placeholder="例如：同一個人物同時進行兩個動作。"></textarea>
+<div class="grid">
+<div><label for="level">學生程度</label><select id="level"><option>初級</option><option selected>中級</option><option>高級</option></select></div>
+<div><label for="style">圖片風格</label><select id="style"><option>簡潔扁平插畫</option><option>可愛卡通插畫</option><option>寫實照片風格</option><option>教材情境漫畫</option></select></div>
+</div>
+<label for="extra">其他需求（選填）</label>
+<textarea id="extra" placeholder="例如：人物表情自然、背景簡單、不要出現文字。"></textarea>
+<button class="primary" onclick="generate()">產生圖片提示詞</button>
+<button class="secondary" onclick="clearAll()">清除內容</button>
+</section>
+<section class="card">
+<h2>二、生成結果</h2>
+<p class="note">可複製下方提示詞，貼到支援圖片生成的 AI 工具使用。</p>
+<textarea id="output" placeholder="產生後的圖片提示詞會顯示在這裡……" readonly></textarea>
+<button class="primary" onclick="copyText()">複製提示詞</button>
+</section>
+</div>
+<script>
+function val(id){return document.getElementById(id).value.trim()}
+function generate(){
+ const grammar=val('grammar'), sentence=val('sentence'), meaning=val('meaning');
+ if(!grammar||!sentence){alert('請先填寫「語法點」和「教學例句」。');return}
+ const prompt=`請生成一張用於華語教學的情境示意圖片。
+
+【語法點】${grammar}
+【教學例句】${sentence}
+【希望呈現的情境】${meaning||'請依照例句內容設計自然、容易理解的生活情境。'}
+【學生程度】${val('level')}
+【圖片風格】${val('style')}
+【其他需求】${val('extra')||'畫面簡潔、主體明確、情境容易辨認，不要加入文字或水印。'}
+
+請注意：
+1. 圖片要準確呈現例句的意思，避免產生容易誤解的畫面。
+2. 人物、動作與物品安排清楚，讓華語學習者能快速理解。
+3. 使用適合教學簡報的構圖，背景不要過於複雜。
+4. 不要在圖片中放入中文、英文、標題或標籤。`;
+ document.getElementById('output').value=prompt;
+}
+async function copyText(){
+ const t=val('output');if(!t){alert('請先產生提示詞。');return}
+ try{await navigator.clipboard.writeText(t);alert('已複製提示詞！')}
+ catch(e){const o=document.getElementById('output');o.select();document.execCommand('copy');alert('已複製提示詞！')}
+}
+function clearAll(){['grammar','sentence','meaning','extra','output'].forEach(id=>document.getElementById(id).value='');document.getElementById('level').value='中級';document.getElementById('style').value='簡潔扁平插畫'}
+</script>
+</body>
+</html>
